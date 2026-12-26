@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const axios = require('axios');
 const cors = require('cors');
@@ -10,9 +11,13 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.static('public'));
 
-// Spotify API credentials
-const CLIENT_ID = 'cd73ebdde5714a1cb42331c146cdb96e';
-const CLIENT_SECRET = 'afde5bb5a16049d885aa13e93f5187de';
+// Spotify API credentials, read from the environment (or a local .env file)
+const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
+const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
+
+if (!CLIENT_ID || !CLIENT_SECRET) {
+  console.warn('SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET are not set. Search will not work until they are.');
+}
 
 app.get('/search', async (req, res) => {
   try {
@@ -20,6 +25,10 @@ app.get('/search', async (req, res) => {
     
     if (!movieName) {
       return res.status(400).json({ error: 'Movie name is required' });
+    }
+
+    if (!CLIENT_ID || !CLIENT_SECRET) {
+      return res.status(500).json({ error: 'Spotify credentials are not configured on the server' });
     }
 
     // Get access token
@@ -45,7 +54,8 @@ app.get('/search', async (req, res) => {
     
     res.json(searchResponse.data);
   } catch (error) {
-    console.error('Error:', error);
+    // Log only the status and message: the full axios error includes the Authorization header
+    console.error('Error:', error.response?.status || '', error.message);
     res.status(500).json({ error: 'Failed to fetch data from Spotify' });
   }
 });

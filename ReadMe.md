@@ -39,21 +39,28 @@ This application is built with:
    ```
    npm install
    ```
-4. Start the server:
+4. Copy `.env.example` to `.env` and fill in your Spotify credentials (see [API Configuration](#api-configuration))
+5. Start the server:
    ```
    npm start
    ```
-5. Open your browser and navigate to `http://localhost:3000`
+6. Open your browser and navigate to `http://localhost:3000`
 
 ## API Configuration
 
-The application uses the Spotify Web API with the following credentials:
+The server reads its Spotify Web API credentials from two environment variables:
 
+| Variable | Value |
+|---|---|
+| `SPOTIFY_CLIENT_ID` | Client ID of your Spotify app |
+| `SPOTIFY_CLIENT_SECRET` | Client secret of your Spotify app |
 
-If you need to use your own Spotify API credentials:
+To get them:
 1. Create a Spotify Developer account at [developer.spotify.com](https://developer.spotify.com)
 2. Create a new application to get your Client ID and Client Secret
-3. Update the credentials in `server.js`
+3. For local use, put them in `.env`, which is git-ignored. On Azure App Service, add them under **Settings > Environment variables**
+
+Never commit real credentials.
 
 ## Troubleshooting
 
